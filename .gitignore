@@ -10,3 +10,5 @@ coverage/
 Thumbs.db
 playwright-report/
 test-results/
+.vercel/
+*.tsbuildinfo

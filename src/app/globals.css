@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  min-height: 100vh;
+  background: #12141a;
+  color: #f4f1ea;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes digit-pop {
+  from {
+    transform: scale(0.86);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.digit-pop {
+  animation: digit-pop 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digit-pop {
+    animation: none;
+  }
+}
