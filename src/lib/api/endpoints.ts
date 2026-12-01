@@ -62,6 +62,10 @@ export function login(body: { email: string; password: string }): Promise<Sessio
   return apiJson("/api/v1/auth/login", sessionSchema, { method: "POST", body, auth: false });
 }
 
+export function verifyEmail(token: string): Promise<void> {
+  return apiEmpty("/api/v1/auth/verify-email", { method: "POST", auth: false, body: { token } });
+}
+
 export function logout(): Promise<void> {
   return apiEmpty("/api/v1/auth/logout", { method: "POST", auth: false });
 }

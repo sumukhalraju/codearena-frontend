@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/button";
-import { ErrorNote } from "@/components/banner";
+import { Banner, ErrorNote } from "@/components/banner";
 import { controlClass, Field } from "@/components/field";
 import { PublicCard } from "@/features/auth/public-card";
 import { useAuth } from "@/features/auth/auth-context";
 import { formatApiError } from "@/lib/api/client";
+import { verifyEmail } from "@/lib/api/endpoints";
 
 export default function LoginPage() {
   const { status, login } = useAuth();
@@ -17,6 +18,26 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const verificationStarted = useRef(false);
+
+  useEffect(() => {
+    if (verificationStarted.current) return;
+    const token = new URLSearchParams(window.location.search).get("verify");
+    if (!token) return;
+    verificationStarted.current = true;
+    let active = true;
+    void verifyEmail(token)
+      .then(() => { if (active) setNotice("Email verified. You can sign in now."); })
+      .catch((reason: unknown) => { if (active) setError(formatApiError(reason)); })
+      .finally(() => {
+        if (!active) return;
+        const url = new URL(window.location.href);
+        url.searchParams.delete("verify");
+        window.history.replaceState({}, "", url);
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (status === "authenticated") router.replace("/dashboard");
@@ -28,6 +49,7 @@ export default function LoginPage() {
 
   return (
     <PublicCard title="Login">
+      {notice ? <Banner>{notice}</Banner> : null}
       <form
         className="space-y-4"
         onSubmit={(event) => {
@@ -51,6 +73,7 @@ export default function LoginPage() {
           Login
         </Button>
       </form>
+      <p className="mt-2 text-sm text-muted">If verification is enabled, open the link sent to your email to activate your account.</p>
       <p className="mt-4 text-sm">
         <Link href="/forgot-password" className="text-accent underline">
           Forgot password
