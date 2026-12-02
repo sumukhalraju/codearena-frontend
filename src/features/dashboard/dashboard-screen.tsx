@@ -24,7 +24,7 @@ export function DashboardScreen() {
   if (!current) return null;
 
   return (
-    <div className="space-y-6">
+    <div className="arena-dashboard space-y-6"><h1>Match dashboard</h1>
       <div className="flex flex-wrap gap-3">
         <Link href="/play/quick" className={`${buttonClass("primary")} px-5 py-3 text-base`}>
           Quick Match
@@ -44,10 +44,10 @@ export function DashboardScreen() {
       </div>
       <Paper>
         <h2 className="mb-3 text-lg font-semibold">Last five matches</h2>
-        {history.isLoading ? <p>Loading…</p> : null}
-        {history.error ? <p>{formatApiError(history.error)}</p> : null}
+        {history.isLoading ? <p role="status" className="arena-loading">Loading…</p> : null}
+        {history.error ? <p role="alert" className="arena-error">{formatApiError(history.error)}</p> : null}
         {history.data && history.data.items.length === 0 ? (
-          <p>No matches yet. Play a quick match to get a rating.</p>
+          <p className="arena-empty">No matches yet. Play a quick match to get a rating.</p>
         ) : null}
         {history.data && history.data.items.length > 0 ? (
           <ul className="divide-y divide-black/10">
@@ -76,8 +76,9 @@ export function DashboardScreen() {
             Full leaderboard
           </Link>
         </div>
-        {board.isLoading ? <p>Loading…</p> : null}
-        {board.error ? <p>{formatApiError(board.error)}</p> : null}
+        {board.isLoading ? <p role="status" className="arena-loading">Loading…</p> : null}
+        {board.error ? <p role="alert" className="arena-error">{formatApiError(board.error)}</p> : null}
+        {board.data?.items.length === 0 && <p className="arena-empty">No ranked players yet.</p>}
         <ol className="space-y-2">
           {(board.data?.items ?? []).map((row) => (
             <li key={row.username} className="flex items-baseline justify-between gap-3">
