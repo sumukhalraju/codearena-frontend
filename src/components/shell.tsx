@@ -1,5 +1,6 @@
 "use client";
 
+import { ArenaNavigation } from "./arena-navigation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -22,7 +23,7 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="arena-layout"><ArenaNavigation /><div className="arena-content">
       <header className="border-b border-white/10">
         <div className={`mx-auto flex flex-wrap items-center gap-3 px-4 py-3 ${wide ? "max-w-6xl" : "max-w-5xl"}`}>
           <Link href="/dashboard" className="font-semibold">
@@ -46,7 +47,7 @@ export function Shell({ children, wide = false }: { children: ReactNode; wide?: 
         </div>
       </header>
       <InviteBanner self={user.username} />
-      <main className={`mx-auto px-4 py-6 ${wide ? "max-w-6xl" : "max-w-5xl"}`}>{children}</main>
+      <main className={`mx-auto px-4 py-6 ${wide ? "max-w-6xl" : "max-w-5xl"}`}>{children}</main></div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const controlClass =
-  "w-full rounded-md border border-black/15 bg-white px-3 py-2 text-[#1c1915] outline-none focus-visible:border-accent";
+  "arena-control w-full rounded-md border border-black/15 bg-white px-3 py-2 text-[#1c1915] outline-none focus-visible:border-accent";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

@@ -4,7 +4,7 @@ import { Paper } from "@/components/paper";
 
 export function PublicCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
+    <main className="arena-auth mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <Link href="/" className="mb-6 font-semibold text-paper">
         CodeArena
       </Link>
