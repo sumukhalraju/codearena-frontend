@@ -81,12 +81,14 @@ export function reduceRealtime(state: RealtimeState, event: ServerEvent, now = D
       }
       return state;
     case "match.snapshot": {
-      const sameRound = state.snapshot?.round?.index === event.snapshot.round?.index;
+      const sameQuestion =
+        state.snapshot?.round?.index === event.snapshot.round?.index &&
+        state.snapshot?.round?.challengeOrdinal === event.snapshot.round?.challengeOrdinal;
       return {
         ...state,
         snapshot: event.snapshot,
         notice: null,
-        lastFeedback: sameRound ? state.lastFeedback : null,
+        lastFeedback: sameQuestion ? state.lastFeedback : null,
       };
     }
     case "match.round.started": {

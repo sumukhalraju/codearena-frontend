@@ -193,12 +193,13 @@ function RoundPane({ matchId }: { matchId: string }) {
   const sampleKey = useRef<string | null>(null);
   const sampleBody = useRef("");
   const firstOptionRef = useRef<HTMLButtonElement>(null);
-  const seenRound = useRef<number | null>(null);
+  const seenQuestion = useRef<string | null>(null);
 
   useEffect(() => {
     if (!round) return;
-    if (seenRound.current !== round.index) {
-      seenRound.current = round.index;
+    const questionKey = `${round.index}:${round.challengeOrdinal}`;
+    if (seenQuestion.current !== questionKey) {
+      seenQuestion.current = questionKey;
       setSource(round.starterCode ?? "");
       setSelectedId(null);
       setHeldGradedId(null);
@@ -213,7 +214,7 @@ function RoundPane({ matchId }: { matchId: string }) {
 
   useEffect(() => {
     if (round?.interaction === "choose_answer") firstOptionRef.current?.focus();
-  }, [round?.index, round?.interaction]);
+  }, [round?.index, round?.challengeOrdinal, round?.interaction]);
 
   useEffect(() => {
     if (!heldGradedId || !snapshot) return;
@@ -231,6 +232,7 @@ function RoundPane({ matchId }: { matchId: string }) {
     snapshot.yourSubmissions.some((row) => row.kind === "graded" && (row.status === "queued" || row.status === "running"));
   const submitDisabled =
     round.submissionsRemaining === 0 ||
+    round.challengeSolved ||
     round.status !== "active" ||
     gradedInFlight ||
     (round.interaction === "choose_answer" && selectedId == null);
@@ -306,11 +308,15 @@ function RoundPane({ matchId }: { matchId: string }) {
   }
 
   const feedback = lastFeedback && lastFeedback.roundIndex === round.index ? lastFeedback : null;
-  const readOnly = round.status !== "active" || snapshot.intermission != null;
+  const readOnly = round.status !== "active" || snapshot.intermission != null || round.challengeSolved || round.submissionsRemaining === 0;
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Paper className="space-y-4">
+        <div className="flex items-center justify-between text-xs text-[#5c574e]">
+          <span>Question {round.challengeOrdinal}</span>
+          <span>Round score {round.roundScore}</span>
+        </div>
         <MarkdownText text={round.promptMd} />
         {round.starterCode ? (
           <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-[#1c1915] p-3 font-mono text-xs text-paper">{round.starterCode}</pre>
@@ -377,6 +383,9 @@ function RoundPane({ matchId }: { matchId: string }) {
             {round.sampleRunsRemaining != null ? ` · ${round.sampleRunsRemaining} samples` : ""}
           </span>
         </div>
+        {round.challengeSolved && round.submissionsRemaining === 0 ? (
+          <p className="text-sm text-[#5c574e]">You solved every available question. Waiting for the shared round timer.</p>
+        ) : null}
         {error ? <ErrorNote>{error}</ErrorNote> : null}
         {feedback ? <FeedbackBlock feedback={feedback} /> : null}
       </Paper>
